@@ -75,7 +75,7 @@ class Main(QMainWindow):
         messageArr = message.split()
         global_vars.experiment_status = messageArr[1]
 
-        if (messageArr[1] == "ENDED"):
+        if messageArr[1] == "ENDED":
             # 把页面返回至最开始页面
             self.stackedWidget.setCurrentIndex(0)
             # 清空学生信息
@@ -88,7 +88,7 @@ class Main(QMainWindow):
             global_vars.experiment_status = None
             # 启动开始实验按钮
             self.window5.beginBtn.setEnabled(True)
-        if (messageArr[1] == "TERMINATED"):
+        if messageArr[1] == "TERMINATED":
             # 提示系统未正常工作，正在进行系统初始化，请等待系统初始化完成
             NotificationManager.show_notification(
                 self,
@@ -302,5 +302,5 @@ if __name__ == '__main__':
     main = Main()
     main.show()
     # 开启gazepointcontrol软件
-    main.start_gazepoint()
+    # main.start_gazepoint()
     sys.exit(app.exec_())
