@@ -68,22 +68,24 @@ class WebSocketClient(QThread):
     def __init__(self):
         super(WebSocketClient, self).__init__()
         self.lock = threading.Lock()
-        self.url = "ws://127.0.0.1:8888/websocket/w"
+        self.url = "ws://127.0.0.1:9999/websocket/w"
         self.ws = None
+        self.is_connected = False
 
     def on_message(self, ws, message):
         print(message)
         self.data_received.emit(message)
 
     def on_error(self, ws, error):
-        print("WebSocket error:", error)
+        print("WebSocket3 error:", error)
 
     def on_close(self, ws, close_status_code, close_msg):
-        print(f"WebSocket closed with code: {close_status_code}, message: {close_msg}")
+        print(f"WebSocket3 closed with code: {close_status_code}, message: {close_msg}")
         self.retry_connection()
 
     def on_open(self, ws):
-        print("WebSocket connection opened")
+        print("WebSocket3 connection opened")
+        self.is_connected = True
 
     def send_data(self, data):
         with self.lock:
@@ -106,10 +108,10 @@ class WebSocketClient(QThread):
 
     def retry_connection(self):
         self.connect()
-        if self.connected:
-            print("连接成功!")
+        if self.is_connected:
+            print("连接成功3!")
         else:
-            print("连接失败!")
+            print("连接失败3!")
 
 
     def run(self):
