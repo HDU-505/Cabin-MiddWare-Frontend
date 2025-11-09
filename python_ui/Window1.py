@@ -11,6 +11,7 @@ from PyQt5.QtWidgets import QDialog, QMainWindow, QWidget
 import global_vars
 from component.notification import NotificationManager
 from service.musicservice import MusicService
+from entity.ExperimentStatus import ExperimentState
 
 
 class Window1(QWidget):
@@ -44,7 +45,7 @@ class Window1(QWidget):
 
     def startExperiment(self):
         # 通过实验状态进行判断，是否系统准备就绪
-        if (global_vars.experiment_status == 'WAITING' or global_vars.experiment_status == None):
+        if global_vars.experiment_status == ExperimentState.NOT_STARTED or global_vars.experiment_status is None:
             # 进入开始实验流程
             # 进入实验者信息输入页面
             self.startExperiment_signal.emit()

@@ -56,7 +56,7 @@ class ParadigmService(object):
         except Exception as e:
             print(repr(e))
 
-        # 检查响应状态码
+        # 检查响应状态码，执行不到这里就返回了
         if response.status_code == 200:
             print("paradigm successful")
         else:
@@ -66,7 +66,7 @@ class ParadigmService(object):
     # 根据id获取范式信息
     def getParadigmById(self,id):
         # 定义接口的 URL
-        url = "http://localhost:8888/paradigm/getParadigmById/"+id
+        url = global_vars.SERVER_ADDRESS + "/paradigm/getParadigmById/"+id
 
         # 定义要发送的数据（如果有的话）
         payload = {
@@ -91,7 +91,7 @@ class ParadigmService(object):
     # 根据id获取范式信息
     def selectParadigmById(self):
         # 定义接口的 URL
-        url = "http://localhost:8888/paradigm/selectParadigmById/"+ global_vars.paradigm_id
+        url = global_vars.SERVER_ADDRESS + "/paradigm/selectParadigmById/"+ global_vars.paradigm_id
 
         # 定义要发送的数据（如果有的话）
         payload = {

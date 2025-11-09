@@ -2,21 +2,24 @@ import os
 import sys
 import threading
 import time
+import json
 import traceback
 import win32con
 import win32gui
 import win32process
 from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtWidgets import QMainWindow, QStackedWidget, QWidget, QApplication, QPushButton, QVBoxLayout
+from PyQt5.QtWidgets import QMainWindow, QStackedWidget, QWidget, QApplication, QPushButton, QVBoxLayout, QHBoxLayout
 
 from component.notification import NotificationManager
 from entity.Student import Student
+from entity.ExperimentStatus import ExperimentState
 from python_ui.Window1 import Window1
 from python_ui.Window2 import Window2
 from python_ui.Window3 import Window3
 import global_vars
 from python_ui.Window4 import Window4
 from python_ui.Window5 import Window5
+from python_ui.Window6 import Window6
 from service.experimenstatusmanager import ExperimentWebSocketClient
 
 # if __name__ == '__main__':
@@ -43,9 +46,11 @@ class Main(QMainWindow):
         self.window3 = Window3(self.stackedWidget)
         self.window4 = Window4(self.stackedWidget)
         self.window5 = Window5(self.stackedWidget)
+        self.window6 = Window6(self.stackedWidget)
 
         # 信号与槽绑定
         self.window1.startExperiment_signal.connect(self.toWindow2)
+
         self.window2.toWindow1_signal.connect(self.toWindow1)
         self.window2.toWindow3_signal.connect(self.toWindow3)
         self.window3.toWindow2_signal.connect(self.toWindow2)
@@ -53,6 +58,8 @@ class Main(QMainWindow):
         self.window4.toWindow3_signal.connect(self.toWindow3)
         self.window4.toWindow5_signal.connect(self.toWindow5)
         self.window5.toWindow4_signal.connect(self.toWindow4)
+        self.window5.toWindow6_signal.connect(self.toWindow6)
+
 
         # 添加页面到 QStackedWidget
         self.stackedWidget.addWidget(self.window1)
@@ -60,6 +67,7 @@ class Main(QMainWindow):
         self.stackedWidget.addWidget(self.window3)
         self.stackedWidget.addWidget(self.window4)
         self.stackedWidget.addWidget(self.window5)
+        self.stackedWidget.addWidget(self.window6)
 
         # 显示第一个页面
         self.stackedWidget.setCurrentIndex(0)
@@ -71,24 +79,15 @@ class Main(QMainWindow):
     # 用于在实验不同阶段进行不同的处理
 
     def experimentStatusManager(self,message):
-        # 使用 split() 方法按空格分隔字符串
-        messageArr = message.split()
-        global_vars.experiment_status = messageArr[1]
+        json_message = json.loads(message)
+        state = json_message["state"]
+        state = ExperimentState[state]
+        global_vars.experiment_status = state
 
-        if messageArr[1] == "ENDED":
-            # 把页面返回至最开始页面
-            self.stackedWidget.setCurrentIndex(0)
-            # 清空学生信息
-            global_vars.student = Student("", "", "", 0, 0, 0)
-            # 清空范式选择
-            global_vars.paradigm_id = None
-            # 清空实验id
-            global_vars.experiment_id = None
-            # 轻控股状态
-            global_vars.experiment_status = None
-            # 启动开始实验按钮
-            self.window5.beginBtn.setEnabled(True)
-        if messageArr[1] == "TERMINATED":
+        if state == ExperimentState.ENDED:
+            self.reset_system()
+
+        elif state == ExperimentState.ERROR:
             # 提示系统未正常工作，正在进行系统初始化，请等待系统初始化完成
             NotificationManager.show_notification(
                 self,
@@ -101,13 +100,14 @@ class Main(QMainWindow):
             # 设置定时器，等待通知结束再执行后续操作
             QTimer.singleShot(10000, self.reset_system)
 
-
+        else:
+            print('未知的状态： ', state)
 
     def reset_system(self):
         # 把页面返回至最开始页面
         self.stackedWidget.setCurrentIndex(0)
         # 清空学生信息
-        global_vars.student = Student("", "", "", 0, 0, 0)
+        global_vars.student = Student("", "", "", 0, 0, 0, "")
         # 清空范式选择
         global_vars.paradigm_id = None
         # 清空实验id
@@ -116,6 +116,9 @@ class Main(QMainWindow):
         global_vars.experiment_status = None
         # 启动开始实验按钮
         self.window5.beginBtn.setEnabled(True)
+
+    def start_experiment(self):
+        self.experimentWebsocketClient
 
 
     def toWindow2(self):
@@ -136,6 +139,10 @@ class Main(QMainWindow):
         self.stackedWidget.setCurrentIndex(4)
         self.window5.initUserInfo()
         self.window5.initParadigmInfoTable()
+
+    def toWindow6(self):
+        self.stackedWidget.setCurrentIndex(5)
+
     def start_gazepoint(self):
         try:
             global_vars.gazepoint_hwnd = self.start_external_application("C:\\Program Files (x86)\\Gazepoint\\Gazepoint\\bin64\\Gazepoint.exe")

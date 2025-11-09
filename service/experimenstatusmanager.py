@@ -12,12 +12,12 @@ class ExperimentWebSocketClient(QThread):
     def __init__(self):
         super(ExperimentWebSocketClient, self).__init__()
         self.lock = threading.Lock()
-        self.url = "ws://127.0.0.1:9999/websocket/experimentStatusServer?username=touchscreen"
+        self.url = "ws://10.1.125.156:8888/websocket/experimentStatusServer?username=touchscreen"
         self.ws = None
         self.is_connected = False
 
     def on_message(self, ws, message):
-        print(message)
+        # print(message)
         # 返回试验状态到主进程
         self.data_received.emit(message)
 

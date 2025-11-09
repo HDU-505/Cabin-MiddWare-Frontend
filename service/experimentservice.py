@@ -12,6 +12,7 @@ import global_vars
 
 class ExperimentService(QThread):
     experiment_create_finish = pyqtSignal(bool)
+    experiment_begin_finish = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -22,7 +23,7 @@ class ExperimentService(QThread):
     # 创建实验函数
     def createExperiment(self):
         # 定义接口的 URL
-        url = global_vars.WORKSTATION_SERVER_ADDRESS + "/experiment/createExperiment"
+        url = global_vars.SERVER_ADDRESS + "/experiment/createExperiment"
 
         # 定义要发送的数据（如果有的话）
         payload = {
@@ -53,7 +54,7 @@ class ExperimentService(QThread):
 
     def beginExperiment(self):
         # 定义接口的 URL
-        url = global_vars.WORKSTATION_SERVER_ADDRESS + "/experiment/startExperiment/" + global_vars.experiment_id
+        url = global_vars.SERVER_ADDRESS + "/experiment/startExperiment/" + global_vars.experiment_id
 
         # 定义要发送的数据（如果有的话）
         payload = {
@@ -69,5 +70,6 @@ class ExperimentService(QThread):
         # 检查响应状态码
         if response.status_code == 200:
             print("begin successful")
+            self.experiment_begin_finish.emit()
         else:
             print("begin failed")
