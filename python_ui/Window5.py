@@ -30,6 +30,7 @@ from service.paradigmservice import ParadigmService
 
 class Window5(QWidget):
     toWindow4_signal = pyqtSignal()
+    toWindow6_signal = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__()
@@ -41,6 +42,7 @@ class Window5(QWidget):
 
         self.experimentService = ExperimentService()
         self.experimentService.experiment_create_finish.connect(self.beginParadigm)
+        self.experimentService.experiment_begin_finish.connect(self.nextWindowFunction)
         # 绑定按钮事件
         self.backBtn.clicked.connect(self.backWindowFunction)
         # 表单事件
@@ -236,6 +238,9 @@ class Window5(QWidget):
 
     def backWindowFunction(self):
         self.toWindow4_signal.emit()
+
+    def nextWindowFunction(self):
+        self.toWindow6_signal.emit()
 
 
 

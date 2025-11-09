@@ -1,7 +1,7 @@
 from entity.Student import Student
 
-SERVER_ADDRESS = 'http://127.0.0.1:8888/'
-WORKSTATION_SERVER_ADDRESS = 'http://127.0.0.1:8080'
+SERVER_ADDRESS = 'http://10.1.125.156:8888/'
+WORKSTATION_SERVER_ADDRESS = 'http://10.1.125.156:8080'
 student = Student("","","",0,0,0,"")    # 用于全局保存本次实验对象的信息
 
 # gazepoint 相关共享数据
